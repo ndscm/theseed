@@ -56,7 +56,7 @@
  *
  * - `{{TARGET}}` — path of the file being processed, relative to the
  *   directory of the `DIR.ndscm.ts`, which is where `run` starts.
- *   Only available in format tasks.
+ *   Only available in format tasks and merge drivers.
  *
  * The following are **bazel-only** template variables, available when
  * `build_system` includes `bazel`:
@@ -515,6 +515,51 @@ export type DirConfig = {
         /** Shell command(s) to run when buck is enabled. */
         run?: string | string[]
       }
+    }
+  }
+
+  /**
+   * Custom merge drivers that resolve conflicts in individual files.
+   *
+   * Not part of the regular lifecycle: a merge task never fires on
+   * ordinary file changes. It runs only when a merge (or pick) hits a
+   * conflict on a file matching `watch`.
+   *
+   * Like {@link format}, each task operates on a single file at a time,
+   * so the conflicted file is resolved independently of other files.
+   * `run` receives the conflicted file path as `{{TARGET}}`, and must
+   * leave the file resolved (e.g. `git add` it). Bazel template variables
+   * are not supported. Run `nd mergetool` to resolve every conflicted file
+   * that has a merge driver.
+   *
+   * The driver must be hermetic: its result may depend only on the
+   * conflicting versions of the file. It must not read other files in the
+   * repo, environment state, or the network.
+   *
+   * The builtin git merge driver must be disabled for watched files in
+   * `.gitattributes` (e.g. `MODULE.bazel.lock -merge`). Otherwise git may
+   * auto-merge the file textually without reporting a conflict, so this
+   * driver never runs and a broken result is silently kept. With `-merge`,
+   * git always leaves the file conflicted, with every version kept in the
+   * index for this driver to resolve.
+   *
+   * @example
+   * ```ts
+   * merge: {
+   *   dictionary: {
+   *     watch: "(^|/)dictionary.txt$",
+   *     run: './tools/merge-sorted-lines.sh "{{TARGET}}"',
+   *   },
+   * }
+   * ```
+   */
+  merge?: {
+    [task: string]: {
+      /** Regex matched against conflicted file paths. */
+      watch: string | string[]
+
+      /** Shell command(s) to run. An array is executed sequentially. */
+      run: string | string[]
     }
   }
 }
