@@ -191,6 +191,9 @@ func NdApply(scmProvider scm.Provider, options NdApplyOptions) error {
 	if err != nil {
 		return seederr.Wrap(err)
 	}
+	if mergeBase == "" {
+		return seederr.WrapErrorf("distinct histories for %v and %v", activeBranch, remoteChangeBranch)
+	}
 	err = scmProvider.ApplyCommitRange("", mergeBase, remoteChangeBranch)
 	if err != nil {
 		return seederr.WrapErrorf("cherry-pick failed; resolve the conflict and continue with 'git cherry-pick --continue', then run 'nd sync': %w", err)

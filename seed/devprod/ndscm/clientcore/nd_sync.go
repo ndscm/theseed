@@ -93,6 +93,9 @@ func NdSync(scmProvider scm.Provider, options NdSyncOptions) error {
 	if err != nil {
 		return seederr.Wrap(err)
 	}
+	if mergeBaseCommitId == "" {
+		return seederr.WrapErrorf("distinct histories for %v and %v", baseBranch, baseTracking)
+	}
 	incomingCommits := []string{mergeBaseCommitId}
 	trackingIncomingCommits, err := scmProvider.ListCommitIds(mergeBaseCommitId, baseTracking)
 	if err != nil {

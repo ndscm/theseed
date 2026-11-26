@@ -208,7 +208,10 @@ func ndSubmitChange(
 	}
 	mergeBaseCommitId, err := scmProvider.GetMergeBaseCommitId(baseTracking, changeBranch)
 	if err != nil {
-		return seederr.WrapErrorf("merge base is missing for %v", changeBranch)
+		return seederr.Wrap(err)
+	}
+	if mergeBaseCommitId == "" {
+		return seederr.WrapErrorf("distinct histories for %v", changeBranch)
 	}
 	plan := &ndSubmitBranchOptions{
 		remote: options.Remote,
