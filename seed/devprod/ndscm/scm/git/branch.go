@@ -2,6 +2,7 @@ package git
 
 import (
 	"errors"
+	"os/exec"
 	"slices"
 	"strings"
 
@@ -187,6 +188,21 @@ func SetBranchTracking(gitDir string, branchName string, tracking string) error 
 	return nil
 }
 
+// GetMergeBaseHash returns the merge-base of base and target, or "" if their
+// histories are unrelated.
+//
+// Unrelated histories are detected by git merge-base exiting with status 1,
+// which git only documents for --is-ancestor but uses consistently for "no
+// merge-base found"; real failures such as an invalid ref exit with 128.
+//
+// In a shallow clone, "" only means no common ancestor exists in the local
+// history: the histories may still be related beyond the shallow boundary.
+//
+// ndscm does NOT support merge commits or multi-root history. Both can give
+// base and target several equally good merge-bases (e.g. a criss-cross
+// merge), and git merge-base then returns an arbitrary one of them. The
+// result is only meaningful for linear, single-root history, where the
+// merge-base is unique.
 func GetMergeBaseHash(gitDir string, base string, target string) (string, error) {
 	gitArgs := []string{}
 	if gitDir != "" {
@@ -194,6 +210,10 @@ func GetMergeBaseHash(gitDir string, base string, target string) (string, error)
 	}
 	mergeBaseOutput, err := seedshell.PureOutput("git", append(gitArgs, "merge-base", base, target)...)
 	if err != nil {
+		exitErr := &exec.ExitError{}
+		if errors.As(err, &exitErr) && exitErr.ExitCode() == 1 {
+			return "", nil
+		}
 		return "", seederr.WrapErrorf("failed to get merge base for %v and %v: %w", base, target, err)
 	}
 	mergeBase := strings.TrimSpace(string(mergeBaseOutput))
