@@ -25,6 +25,12 @@ type WatchGenerateRule struct {
 	Buck *BuckWatcherRule `json:"buck,omitempty"`
 }
 
+type MergeDriverRule struct {
+	Watch StringOrStrings `json:"watch"`
+
+	Run StringOrStrings `json:"run,omitempty"`
+}
+
 type DirConfig struct {
 	Format    map[string]WatchGenerateRule `json:"format,omitempty"`
 	Vendor    map[string]WatchGenerateRule `json:"vendor,omitempty"`
@@ -33,4 +39,6 @@ type DirConfig struct {
 	Lock      map[string]WatchGenerateRule `json:"lock,omitempty"`
 	Build     map[string]WatchGenerateRule `json:"build,omitempty"`
 	Test      map[string]WatchGenerateRule `json:"test,omitempty"`
+
+	Merge map[string]MergeDriverRule `json:"merge,omitempty"`
 }

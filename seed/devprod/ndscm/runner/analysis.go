@@ -79,6 +79,8 @@ func (rp RepoPhase) String() string {
 
 type RepoAnalysis struct {
 	Phases map[string]RepoPhase
+
+	MergeDrivers []Watcher
 }
 
 func (ra RepoAnalysis) TopologicalSort() ([]string, error) {
@@ -304,6 +306,45 @@ func analyseDirPhases(
 	return result, nil
 }
 
+func analyseDirMergeDrivers(
+	scmDirPath string, dirConfig *configloader.DirConfig, sourcePaths []string,
+) ([]Watcher, error) {
+	relPaths := collectRelPaths(scmDirPath, sourcePaths)
+	ruleKeys := []string{}
+	for ruleKey := range dirConfig.Merge {
+		ruleKeys = append(ruleKeys, ruleKey)
+	}
+	sort.Strings(ruleKeys)
+
+	watchers := []Watcher{}
+	for _, ruleKey := range ruleKeys {
+		rule := dirConfig.Merge[ruleKey]
+		if len(rule.Run) == 0 {
+			continue
+		}
+		matches, err := matchWatch(rule.Watch, relPaths)
+		if err != nil {
+			return nil, seederr.Wrap(err)
+		}
+		runTasks := []RunTask{}
+		for _, cmd := range rule.Run {
+			runTasks = append(runTasks, RunTask{
+				DirPath: scmDirPath,
+				Cmd:     cmd,
+			})
+		}
+		for _, relPath := range matches {
+			scmTargetFilePath := filepath.Join(scmDirPath, relPath)
+			watchers = append(watchers, Watcher{
+				Targets: []string{scmTargetFilePath},
+				Watch:   []string{scmTargetFilePath},
+				Run:     runTasks,
+			})
+		}
+	}
+	return watchers, nil
+}
+
 func mergeRepoPhase(basePhase RepoPhase, newPhase RepoPhase) RepoPhase {
 	if len(basePhase.Watchers) == 0 {
 		return newPhase
@@ -353,6 +394,7 @@ func AnalyseRepo(worktreePath string, opts *AnalyseRepoOptions) (*RepoAnalysis, 
 	}
 
 	scmDirPhases := map[string]map[string]RepoPhase{}
+	scmDirMergeDrivers := map[string][]Watcher{}
 	scmDirPaths := []string{}
 	for dirConfigPath, dirConfig := range dirConfigs {
 		scmDirPath := filepath.Dir(dirConfigPath)
@@ -364,7 +406,12 @@ func AnalyseRepo(worktreePath string, opts *AnalyseRepoOptions) (*RepoAnalysis, 
 		if err != nil {
 			return nil, seederr.Wrap(err)
 		}
+		dirMergeDrivers, err := analyseDirMergeDrivers(scmDirPath, dirConfig, opts.SourcePaths)
+		if err != nil {
+			return nil, seederr.Wrap(err)
+		}
 		scmDirPhases[scmDirPath] = dirPhases
+		scmDirMergeDrivers[scmDirPath] = dirMergeDrivers
 		scmDirPaths = append(scmDirPaths, scmDirPath)
 	}
 
@@ -384,6 +431,7 @@ func AnalyseRepo(worktreePath string, opts *AnalyseRepoOptions) (*RepoAnalysis, 
 		for phase, dirPhase := range dirPhases {
 			result.Phases[phase] = mergeRepoPhase(result.Phases[phase], dirPhase)
 		}
+		result.MergeDrivers = append(result.MergeDrivers, scmDirMergeDrivers[scmDirPath]...)
 	}
 
 	for _, phase := range opts.Phases {
@@ -477,6 +525,14 @@ func CareAnalysis(repoAnalysis *RepoAnalysis, careRepoPaths []string) (*RepoAnal
 			Prerequisites:  repoPhase.Prerequisites,
 			UseBazelGround: repoPhase.UseBazelGround,
 			Watchers:       phaseWatchers,
+		}
+	}
+	for _, watcher := range repoAnalysis.MergeDrivers {
+		for _, watchingRepoPath := range watcher.Watch {
+			if careSet[watchingRepoPath] {
+				careAnalysis.MergeDrivers = append(careAnalysis.MergeDrivers, watcher)
+				break
+			}
 		}
 	}
 	return careAnalysis, nil
