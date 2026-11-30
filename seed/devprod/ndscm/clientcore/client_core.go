@@ -66,6 +66,10 @@ func (cc *ClientCore) NdMelt(options NdMeltOptions) error {
 	return NdMelt(cc.scmProvider, options)
 }
 
+func (cc *ClientCore) NdMergetool(options NdMergetoolOptions) error {
+	return NdMergetool(cc.scmProvider, options)
+}
+
 func (cc *ClientCore) NdRun(options NdRunOptions) error {
 	return NdRun(cc.scmProvider, options)
 }

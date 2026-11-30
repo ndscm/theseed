@@ -10,6 +10,7 @@ go_library(
         "analysis.go",
         "bazel.go",
         "build_system.go",
+        "merge_driver.go",
         "runner.go",
         "stamp.go",
     ],
