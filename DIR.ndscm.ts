@@ -29,7 +29,7 @@ export default {
         // node_modules as sibling. Since aspect_rules_js 3.6.0 the launcher
         // resolves BAZEL_BINDIR relative to $PWD (an absolute path is rejected),
         // so we cd there first and set BAZEL_BINDIR to ".".
-        run: 'export BUILD_WORKING_DIRECTORY="$(pwd)" && cd "$(dirname "{{BAZEL_EXECUTABLE}}")" && BAZEL_BINDIR=. {{BAZEL_RUN}} --write "{{TARGET}}"',
+        run: 'export BUILD_WORKING_DIRECTORY="$(pwd)" && target="$(realpath "{{TARGET}}")" && cd "$(dirname "{{BAZEL_EXECUTABLE}}")" && BAZEL_BINDIR=. {{BAZEL_RUN}} --write "${target}"',
       },
     },
     cc: {
@@ -54,7 +54,7 @@ export default {
       watch: "(^|/)Jenkinsfile$",
       bazel: {
         build: "//seed/devprod/format/groovy",
-        run: '{{BAZEL_RUN}} --write "{{TARGET}}"',
+        run: '{{BAZEL_RUN}} --write "$(realpath "{{TARGET}}")"',
       },
     },
     java: {
@@ -65,7 +65,7 @@ export default {
       watch: "\\.(rs)$",
       bazel: {
         build: "@rules_rust//tools/upstream_wrapper:rustfmt",
-        run: '{{BAZEL_RUN}} "{{TARGET}}"',
+        run: '{{BAZEL_RUN}} "$(realpath "{{TARGET}}")"',
       },
     },
     sh: {
