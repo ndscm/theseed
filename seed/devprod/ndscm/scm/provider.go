@@ -19,6 +19,71 @@ type FileStatus struct {
 	From   string
 }
 
+// ConflictRole names the role a commit plays for a conflicted file during a
+// rebase, where a patch (THEIRS) is replayed onto a new base (OURS). One
+// commit may fill several roles.
+type ConflictRole string
+
+const (
+	// ConflictRoleMergeBase is the git merge-base of OURS (onto) and
+	// THEIRS (patch). It is present only if OURS and THEIRS have a merge-base
+	// commit and the file (possibly under its pre-rename path) already exists
+	// in that commit.
+	ConflictRoleMergeBase ConflictRole = "merge-base"
+
+	// ConflictRoleOntoBase is the parent of OURS (onto). It is present
+	// whenever onto modifies the file, and absent when onto creates the file.
+	// If onto is the merge-base commit, onto-base is still present and holds
+	// the same content as onto and merge-base. Otherwise it is presented
+	// independently of merge-base, even if onto-base is the merge-base
+	// commit.
+	ConflictRoleOntoBase ConflictRole = "onto-base"
+
+	// ConflictRoleOnto is the OURS side of git rebase: the commit the patch
+	// is being replayed onto. It is absent when onto deletes the file.
+	ConflictRoleOnto ConflictRole = "onto"
+
+	// ConflictRolePatchBase is the BASE of git rebase, which is the parent
+	// of THEIRS (patch). It is present whenever patch modifies the file, and
+	// absent when patch creates the file.
+	ConflictRolePatchBase ConflictRole = "patch-base"
+
+	// ConflictRolePatch is the THEIRS side of git rebase: the commit being
+	// replayed. It is absent when patch deletes the file.
+	ConflictRolePatch ConflictRole = "patch"
+)
+
+// ScmBlobLocation addresses one version of a file by the commit that holds it
+// and its path in that commit. The version's content is not loaded; read it
+// from the scm when it is needed.
+type ScmBlobLocation struct {
+	// CommitId is the commit whose tree holds this version of the file.
+	CommitId string
+
+	// Path is the file path in CommitId's tree, relative to the repo root.
+	Path string
+
+	// BlobId is the hash of the file content at Path in CommitId.
+	BlobId string
+}
+
+// ConflictStatus describes a single conflicted path in a worktree by where
+// each of its versions lives, without the file contents.
+//
+// Each role's Path is where the file lives in that role's commit, with
+// renames followed, so roles may hold the file under different paths. The
+// conflicted path in the worktree is not recorded; callers infer it from the
+// rename history between the roles.
+type ConflictStatus struct {
+	// Blobs maps each available ConflictRole to the location of the file at
+	// that role. When onto and merge-base are the same commit, onto,
+	// onto-base and merge-base are all present with the same location.
+	// Otherwise merge-base, onto-base and onto are each located on their own,
+	// even if onto-base and merge-base are the same commit. See each
+	// ConflictRole for when it is absent.
+	Blobs map[ConflictRole]ScmBlobLocation
+}
+
 type KeyValue struct {
 	Key   string
 	Value string
@@ -204,6 +269,11 @@ type Provider interface {
 
 	// ListDirtyFiles lists every modified or untracked file in worktreePath.
 	ListDirtyFiles(worktreePath string) ([]FileStatus, error)
+
+	// ListConflicts lists every unresolved conflicted path in worktreePath,
+	// along with the location of the file at every available ConflictRole.
+	// It returns an empty list when there are no conflicts.
+	ListConflicts(worktreePath string) ([]ConflictStatus, error)
 
 	// ListFiles lists every tracked and untracked files in worktreePath.
 	ListFiles(worktreePath string) ([]string, error)
