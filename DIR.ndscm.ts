@@ -191,4 +191,10 @@ export default {
       },
     },
   },
+  merge: {
+    bazel: {
+      watch: "(^|/)MODULE.bazel.lock$",
+      run: 'seed/vendor/bazel/merge/merge-module-bazel-lock.sh "$(realpath "{{TARGET}}")"',
+    },
+  },
 } satisfies DirConfig
