@@ -23,7 +23,7 @@ type RunTask struct {
 	DirPath string `json:"dirPath"`
 
 	// BazelTargets lists bazel targets whose outputs this command needs.
-	BazelTargets []string `json:"bazelTargets"`
+	BazelTargets []string `json:"bazelTargets,omitempty"`
 
 	// Cmd is the command to run.
 	Cmd string `json:"cmd"`
@@ -32,13 +32,14 @@ type RunTask struct {
 // Watcher represents a single build rule's matched result.
 // Targets lists all output paths produced by the rule invocation.
 type Watcher struct {
-	Phase string `json:"phase"`
+	// Phase is the lifecycle phase this watcher belongs to.
+	Phase string `json:"phase,omitempty"`
 
 	// Passive controls what triggers the watcher to run. Normally a watcher runs
 	// when its stamp is missing or when its watch list is updated. When Passive is
 	// set, a missing stamp alone does not trigger a run; only an updated watch list
 	// does. This is typically useful for formatter watchers.
-	Passive bool `json:"passive"`
+	Passive bool `json:"passive,omitzero"`
 
 	// Targets lists the output file paths produced by this rule.
 	Targets []string `json:"targets"`
@@ -169,7 +170,7 @@ type analyseDirOptions struct {
 	SourcePaths []string
 }
 
-func analyseDir(
+func analyseDirPhases(
 	scmDirPath string, dirConfig *configloader.DirConfig, opts *analyseDirOptions,
 ) (map[string]RepoPhase, error) {
 	if opts == nil {
@@ -355,7 +356,7 @@ func AnalyseRepo(worktreePath string, opts *AnalyseRepoOptions) (*RepoAnalysis, 
 	scmDirPaths := []string{}
 	for dirConfigPath, dirConfig := range dirConfigs {
 		scmDirPath := filepath.Dir(dirConfigPath)
-		dirPhases, err := analyseDir(scmDirPath, dirConfig, &analyseDirOptions{
+		dirPhases, err := analyseDirPhases(scmDirPath, dirConfig, &analyseDirOptions{
 			Phases: opts.Phases,
 
 			SourcePaths: opts.SourcePaths,
