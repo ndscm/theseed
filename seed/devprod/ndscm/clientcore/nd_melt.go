@@ -530,6 +530,8 @@ func NdMelt(scmProvider scm.Provider, options NdMeltOptions) error {
 			}
 		}
 
+		// TODO(nagi): deprecate dropLocks and migrate to merge drivers
+
 		// dropLocks holds path patterns, grouped per lock watcher, for lock
 		// files to strip from upstream diffs. "drop" removes them so they are
 		// regenerated locally; "keep" lets upstream lockfiles flow through.
@@ -549,10 +551,21 @@ func NdMelt(scmProvider scm.Provider, options NdMeltOptions) error {
 			if err != nil {
 				return seederr.Wrap(err)
 			}
+
+			mergeDriverFiles := map[string]bool{}
+			for _, mergeDriver := range repoAnalysis.MergeDrivers {
+				for _, mergeDriverFile := range mergeDriver.Targets {
+					mergeDriverFiles[mergeDriverFile] = true
+				}
+			}
+
 			lockPhase := repoAnalysis.Phases["lock"]
 			for _, watcher := range lockPhase.Watchers {
 				lockGroup := []*regexp.Regexp{}
 				for _, lockFile := range watcher.Targets {
+					if mergeDriverFiles[lockFile] {
+						continue
+					}
 					lockGroup = append(lockGroup, regexp.MustCompile(`^`+regexp.QuoteMeta(lockFile)+`$`))
 				}
 				dropLocks = append(dropLocks, lockGroup)
