@@ -310,6 +310,10 @@ func (g *GitProvider) ListDirtyFiles(worktreePath string) ([]scm.FileStatus, err
 	return result, nil
 }
 
+func (g *GitProvider) ListConflicts(worktreePath string) ([]scm.ConflictStatus, error) {
+	return ListConflicts(worktreePath)
+}
+
 func (g *GitProvider) ListFiles(worktreePath string) ([]string, error) {
 	return ListFiles(worktreePath, true)
 }
