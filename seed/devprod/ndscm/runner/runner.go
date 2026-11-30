@@ -112,8 +112,11 @@ func (r *Runner) runWatcher(watcher *Watcher) (map[string]bool, error) {
 			if len(watcher.Targets) > 1 {
 				return nil, seederr.WrapErrorf("format task should not contain multiple targets")
 			}
-			targetAbsPath := filepath.Join(r.worktreePath, watcher.Targets[0])
-			escapedTarget := escapeFilePathForBash(targetAbsPath)
+			targetRelPath, err := filepath.Rel(runTask.DirPath, watcher.Targets[0])
+			if err != nil {
+				return nil, seederr.Wrap(err)
+			}
+			escapedTarget := escapeFilePathForBash(targetRelPath)
 			bashCmd = strings.ReplaceAll(bashCmd, "{{TARGET}}", escapedTarget)
 		}
 		bashCmd, err := r.bazelGround.fulfill(bashCmd, runTask.DirPath, runTask.BazelTargets)
