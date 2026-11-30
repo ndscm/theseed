@@ -54,8 +54,9 @@
  *
  * Template variables are substituted into `run` commands where applicable:
  *
- * - `{{TARGET}}` — absolute path of the file being processed. Only
- *   available in format tasks.
+ * - `{{TARGET}}` — path of the file being processed, relative to the
+ *   directory of the `DIR.ndscm.ts`, which is where `run` starts.
+ *   Only available in format tasks.
  *
  * The following are **bazel-only** template variables, available when
  * `build_system` includes `bazel`:
