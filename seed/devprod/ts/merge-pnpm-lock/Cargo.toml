@@ -1,0 +1,10 @@
+[package]
+name = "merge-pnpm-lock"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+node-semver = "2.2.0"
