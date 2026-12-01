@@ -196,5 +196,13 @@ export default {
       watch: "(^|/)MODULE.bazel.lock$",
       run: 'seed/vendor/bazel/merge/merge-module-bazel-lock.sh "$(realpath "{{TARGET}}")"',
     },
+    go: {
+      watch: [
+        // sort
+        "(^|/)go.mod$",
+        "(^|/)go.sum$",
+      ],
+      run: 'go run -modfile=seed/devprod/go/merge/merge.mod ./seed/devprod/go/merge "$(realpath "{{TARGET}}")"',
+    },
   },
 } satisfies DirConfig
