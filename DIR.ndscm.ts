@@ -204,5 +204,9 @@ export default {
       ],
       run: 'go run -modfile=seed/devprod/go/merge/merge.mod ./seed/devprod/go/merge "$(realpath "{{TARGET}}")"',
     },
+    pnpm: {
+      watch: "(^|/)pnpm-lock.yaml$",
+      run: 'go run -modfile=seed/devprod/pnpm/merge/merge.mod ./seed/devprod/pnpm/merge "$(realpath "{{TARGET}}")"',
+    },
   },
 } satisfies DirConfig
