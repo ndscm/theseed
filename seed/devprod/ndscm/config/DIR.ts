@@ -532,9 +532,16 @@ export type DirConfig = {
    * are not supported. Run `nd mergetool` to resolve every conflicted file
    * that has a merge driver.
    *
-   * The driver must be hermetic: its result may depend only on the
-   * conflicting versions of the file. It must not read other files in the
-   * repo, environment state, or the network.
+   * The driver's result must depend only on the conflicting versions of the
+   * file. It must not read other files in the repo or environment state.
+   *
+   * Fetching the driver's own toolchain is allowed, since it does not change
+   * the result: e.g. an xslash-resolved binary, or a Go module the driver is
+   * built from such as `golang.org/x/mod`. Fetching the live transitive
+   * dependencies of the merged file (e.g. running `go mod tidy`,
+   * `pnpm install` or `bazel mod deps`) is discouraged: it makes the result
+   * depend on the current state of remote registries, and makes merges slow
+   * and flaky. Leave that to the regular `tidy` and `lock` lifecycle.
    *
    * The builtin git merge driver must be disabled for watched files in
    * `.gitattributes` (e.g. `MODULE.bazel.lock -merge`). Otherwise git may
