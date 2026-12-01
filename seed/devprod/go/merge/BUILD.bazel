@@ -1,0 +1,35 @@
+load("@rules_go//go:def.bzl", "go_binary", "go_library", "go_test")
+
+alias(
+    name = "merge",
+    actual = ":merge-go-mod",
+)
+
+go_library(
+    name = "merge_lib",
+    srcs = [
+        "gomod.go",
+        "gosum.go",
+        "main.go",
+        "rebase.go",
+    ],
+    importpath = "github.com/ndscm/theseed/seed/devprod/go/merge",
+    visibility = ["//visibility:private"],
+    deps = [
+        "@org_golang_x_mod//modfile",
+        "@org_golang_x_mod//module",
+        "@org_golang_x_mod//semver",
+    ],
+)
+
+go_binary(
+    name = "merge-go-mod",
+    embed = [":merge_lib"],
+    visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "merge_test",
+    srcs = ["merge_test.go"],
+    embed = [":merge_lib"],
+)
