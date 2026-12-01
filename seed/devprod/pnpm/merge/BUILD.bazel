@@ -1,0 +1,28 @@
+load("@rules_go//go:def.bzl", "go_binary", "go_library", "go_test")
+
+alias(
+    name = "merge",
+    actual = ":merge-pnpm-lock",
+)
+
+go_library(
+    name = "merge_lib",
+    srcs = [
+        "main.go",
+        "pnpmlock.go",
+    ],
+    importpath = "github.com/ndscm/theseed/seed/devprod/pnpm/merge",
+    visibility = ["//visibility:private"],
+)
+
+go_binary(
+    name = "merge-pnpm-lock",
+    embed = [":merge_lib"],
+    visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "merge_test",
+    srcs = ["pnpmlock_test.go"],
+    embed = [":merge_lib"],
+)
