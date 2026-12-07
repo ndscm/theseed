@@ -1,0 +1,13 @@
+[package]
+name = "merge-uv-lock"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Not a member of the root workspace: the driver must build while the root
+# Cargo.toml or Cargo.lock may be mid-merge in the same rebase, so it has its
+# own workspace and Cargo.lock.
+[workspace]
+
+[dependencies]
+toml_edit = "0.25.21"
