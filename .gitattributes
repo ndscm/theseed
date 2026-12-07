@@ -2,3 +2,4 @@ MODULE.bazel.lock -merge
 go.mod -merge
 go.sum -merge
 pnpm-lock.yaml -merge
+uv.lock -merge

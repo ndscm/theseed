@@ -208,5 +208,9 @@ export default {
       watch: "(^|/)pnpm-lock.yaml$",
       run: 'cargo run --locked --manifest-path seed/devprod/ts/merge-pnpm-lock/Cargo.toml -- "$(realpath "{{TARGET}}")"',
     },
+    uv: {
+      watch: "(^|/)uv.lock$",
+      run: 'cargo run --locked --manifest-path seed/devprod/python/merge-uv-lock/Cargo.toml -- "$(realpath "{{TARGET}}")"',
+    },
   },
 } satisfies DirConfig
