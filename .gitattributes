@@ -1,3 +1,4 @@
+Cargo.lock -merge
 MODULE.bazel.lock -merge
 go.mod -merge
 go.sum -merge
