@@ -196,6 +196,10 @@ export default {
       watch: "(^|/)MODULE.bazel.lock$",
       run: 'seed/vendor/bazel/merge/merge-module-bazel-lock.sh "$(realpath "{{TARGET}}")"',
     },
+    cargo: {
+      watch: "(^|/)Cargo.lock$",
+      run: 'cargo run --locked --manifest-path seed/devprod/rust/merge-cargo-lock/Cargo.toml -- "$(realpath "{{TARGET}}")"',
+    },
     go: {
       watch: [
         // sort
