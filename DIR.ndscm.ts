@@ -44,7 +44,7 @@ export default {
         "\\.(Containerfile)$",
         "\\.(Dockerfile)$",
       ],
-      run: 'shfmt -w "{{TARGET}}"',
+      run: 'seed/prebuilt/shfmt/bin/shfmt -w "{{TARGET}}"',
     },
     go: {
       watch: "\\.(go)$",
@@ -74,7 +74,7 @@ export default {
         "(^|/)bootstrap$",
         "\\.(sh)$",
       ],
-      run: 'shfmt -w "{{TARGET}}"',
+      run: 'seed/prebuilt/shfmt/bin/shfmt -w "{{TARGET}}"',
     },
   },
   bootstrap: {
