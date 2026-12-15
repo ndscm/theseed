@@ -34,7 +34,7 @@ export default {
     },
     cc: {
       watch: "\\.(c|cc|cpp|h|hh|hpp)$",
-      run: 'clang-format -i "{{TARGET}}"',
+      run: 'seed/prebuilt/llvm/bin/clang-format -i "{{TARGET}}"',
     },
     container: {
       watch: [
@@ -59,7 +59,7 @@ export default {
     },
     java: {
       watch: "\\.(java)$",
-      run: 'clang-format -i "{{TARGET}}"',
+      run: 'seed/prebuilt/llvm/bin/clang-format -i "{{TARGET}}"',
     },
     rust: {
       watch: "\\.(rs)$",
