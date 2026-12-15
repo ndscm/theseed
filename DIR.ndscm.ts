@@ -195,7 +195,7 @@ export default {
     },
     cargo: {
       watch: "(^|/)Cargo.lock$",
-      run: 'cargo run --locked --manifest-path seed/devprod/rust/merge-cargo-lock/Cargo.toml -- "$(realpath "{{TARGET}}")"',
+      run: 'seed/prebuilt/rust/bin/cargo run --locked --manifest-path seed/devprod/rust/merge-cargo-lock/Cargo.toml -- "$(realpath "{{TARGET}}")"',
     },
     go: {
       watch: [
@@ -207,11 +207,11 @@ export default {
     },
     pnpm: {
       watch: "(^|/)pnpm-lock.yaml$",
-      run: 'cargo run --locked --manifest-path seed/devprod/ts/merge-pnpm-lock/Cargo.toml -- "$(realpath "{{TARGET}}")"',
+      run: 'seed/prebuilt/rust/bin/cargo run --locked --manifest-path seed/devprod/ts/merge-pnpm-lock/Cargo.toml -- "$(realpath "{{TARGET}}")"',
     },
     uv: {
       watch: "(^|/)uv.lock$",
-      run: 'cargo run --locked --manifest-path seed/devprod/python/merge-uv-lock/Cargo.toml -- "$(realpath "{{TARGET}}")"',
+      run: 'seed/prebuilt/rust/bin/cargo run --locked --manifest-path seed/devprod/python/merge-uv-lock/Cargo.toml -- "$(realpath "{{TARGET}}")"',
     },
   },
 } satisfies DirConfig
