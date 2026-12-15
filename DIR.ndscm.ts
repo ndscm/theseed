@@ -97,7 +97,7 @@ export default {
         "MODULE.bazel",
       ],
       watch: "(^|/)BUILD.bazel$",
-      run: "bazel mod tidy",
+      run: "seed/prebuilt/bazel/bin/bazel mod tidy",
       bazel: {
         disableGround: true,
       },
@@ -110,7 +110,7 @@ export default {
     gazelle_python: {
       target: "gazelle_python.yaml",
       watch: ["^pyproject.toml$", "^uv.lock$"],
-      run: "bazel run //:update_gazelle_python_manifest",
+      run: "seed/prebuilt/bazel/bin/bazel run //:update_gazelle_python_manifest",
       bazel: {
         disableGround: true,
       },
@@ -118,7 +118,7 @@ export default {
     gazelle_build: {
       target: "BUILD.bazel",
       watch: "(^|/)BUILD.bazel$",
-      run: "bazel run //:gazelle",
+      run: "seed/prebuilt/bazel/bin/bazel run //:gazelle",
       bazel: {
         disableGround: true,
       },
@@ -134,7 +134,7 @@ export default {
         "^Cargo.lock$",
         "^MODULE.bazel$",
       ],
-      run: "bazel mod deps --lockfile_mode=update",
+      run: "seed/prebuilt/bazel/bin/bazel mod deps --lockfile_mode=update",
       granular: true,
       bazel: {
         disableGround: true,
@@ -143,7 +143,7 @@ export default {
     cargo: {
       target: "Cargo.lock",
       watch: "(^|/)Cargo.toml$",
-      run: "bazel run @rules_rust//tools/upstream_wrapper:cargo -- build",
+      run: "seed/prebuilt/bazel/bin/bazel run @rules_rust//tools/upstream_wrapper:cargo -- build",
       granular: true,
       bazel: {
         disableGround: true,
@@ -175,14 +175,14 @@ export default {
   test: {
     bazel_build: {
       watch: "^.*$",
-      run: "bazel build //...",
+      run: "seed/prebuilt/bazel/bin/bazel build //...",
       bazel: {
         disableGround: true,
       },
     },
     bazel_test: {
       watch: "^.*$",
-      run: "bazel test //...",
+      run: "seed/prebuilt/bazel/bin/bazel test //...",
       bazel: {
         disableGround: true,
       },
