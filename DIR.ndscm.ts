@@ -86,7 +86,7 @@ export default {
     uv: {
       target: ".venv",
       watch: "^uv.lock$",
-      run: "uv sync",
+      run: "seed/prebuilt/uv/bin/uv sync",
     },
   },
   tidy: {
@@ -168,7 +168,7 @@ export default {
     uv: {
       target: "uv.lock",
       watch: "^pyproject.toml$",
-      run: "uv sync",
+      run: "seed/prebuilt/uv/bin/uv sync",
       granular: true,
     },
   },
