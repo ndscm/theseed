@@ -63,10 +63,7 @@ export default {
     },
     rust: {
       watch: "\\.(rs)$",
-      bazel: {
-        build: "@rules_rust//tools/upstream_wrapper:rustfmt",
-        run: '{{BAZEL_RUN}} "$(realpath "{{TARGET}}")"',
-      },
+      run: 'seed/prebuilt/rust/bin/rustfmt "{{TARGET}}"',
     },
     sh: {
       watch: [
