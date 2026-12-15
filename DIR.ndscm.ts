@@ -81,7 +81,7 @@ export default {
       // delegate to this single entry point.
       target: "node_modules",
       watch: "^pnpm-lock.yaml$",
-      run: "pnpm install",
+      run: "seed/prebuilt/pnpm/bin/pnpm install",
     },
     uv: {
       target: ".venv",
@@ -162,7 +162,7 @@ export default {
         "(^|/)package.json$",
         "^pnpm-workspace.yaml$",
       ],
-      run: "pnpm install",
+      run: "seed/prebuilt/pnpm/bin/pnpm install",
       granular: true,
     },
     uv: {
