@@ -9,7 +9,7 @@ tool github.com/rogpeppe/go-internal/fmtsort
 replace github.com/ndscm/theseed => ./
 
 require (
-	cel.dev/cel-go v0.33.2
+	cel.dev/cel-go v0.33.4
 	connectrpc.com/connect v1.21.1
 	connectrpc.com/grpchealth v1.5.0
 	connectrpc.com/validate v0.9.0
