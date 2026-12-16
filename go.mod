@@ -1,6 +1,6 @@
 module github.com/ndscm/theseed
 
-go 1.27.0
+go 1.27.5
 
 tool entgo.io/ent/cmd/ent
 
