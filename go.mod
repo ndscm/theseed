@@ -14,7 +14,7 @@ require (
 	connectrpc.com/grpchealth v1.5.0
 	connectrpc.com/validate v0.9.0
 	entgo.io/ent v0.14.6
-	github.com/coder/websocket v1.8.15
+	github.com/coder/websocket v1.8.16
 	github.com/creack/pty v1.1.24
 	github.com/go-acme/lego/v5 v5.6.0
 	github.com/google/uuid v1.6.0
