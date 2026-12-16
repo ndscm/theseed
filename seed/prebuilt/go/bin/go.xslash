@@ -5,73 +5,73 @@
   "platforms": {
     "darwin-amd64": {
       "hash": "blake3",
-      "digest": "066bd542dfeffdfaa951948511bc797b081b4e04b8d6b88f75cfff29346cfdd2",
-      "size": 71756705,
+      "digest": "0c4f64e8c73541b8076d3636eaef8a08b808dffc3898373c8607bcb32d3dbef1",
+      "size": 71849432,
       "format": "tar.gz",
       "path": "go/bin/go",
       "providers": [
         {
-          "url": "https://go.dev/dl/go1.27.4.darwin-amd64.tar.gz"
+          "url": "https://go.dev/dl/go1.27.5.darwin-amd64.tar.gz"
         }
       ]
     },
     "darwin-arm64": {
       "hash": "blake3",
-      "digest": "ff63924de389d0fb693c3d445e4da843d05821a1c76ff129cc4e5f187ddaefc3",
-      "size": 68231011,
+      "digest": "75bf820be2df3b51e077dff0f3cfc8ed7f42af3e0b97cadfa86b2ddfeccbad72",
+      "size": 68324942,
       "format": "tar.gz",
       "path": "go/bin/go",
       "providers": [
         {
-          "url": "https://go.dev/dl/go1.27.4.darwin-arm64.tar.gz"
+          "url": "https://go.dev/dl/go1.27.5.darwin-arm64.tar.gz"
         }
       ]
     },
     "linux-amd64": {
       "hash": "blake3",
-      "digest": "6a8e1447edbc42a17eb0ae40b436ee698103ce4297ab9c1749a81958d38a77d0",
-      "size": 70680823,
+      "digest": "548685d2d6db911bc522a988c44d22f75c317db992906c748e6f6c9069e391d3",
+      "size": 70771336,
       "format": "tar.gz",
       "path": "go/bin/go",
       "providers": [
         {
-          "url": "https://go.dev/dl/go1.27.4.linux-amd64.tar.gz"
+          "url": "https://go.dev/dl/go1.27.5.linux-amd64.tar.gz"
         }
       ]
     },
     "linux-arm64": {
       "hash": "blake3",
-      "digest": "cd469270e67941445d14dc73db4671ce0cb7241d43b88f77a435477de7b7e225",
-      "size": 67129258,
+      "digest": "20f24773e2550b453b0da1a12d714f43647cf538bfaab450d142c6b92fbcc63b",
+      "size": 67208130,
       "format": "tar.gz",
       "path": "go/bin/go",
       "providers": [
         {
-          "url": "https://go.dev/dl/go1.27.4.linux-arm64.tar.gz"
+          "url": "https://go.dev/dl/go1.27.5.linux-arm64.tar.gz"
         }
       ]
     },
     "windows-amd64": {
       "hash": "blake3",
-      "digest": "25dafc021db14920a0c85d12a2f145bf7a3a4e9b8ca496ca2023a20cc2c10823",
-      "size": 79077744,
+      "digest": "144c556e167fc6ef351d740ce521ef3a80b7bda3ea37b2a2db791632174ce3c4",
+      "size": 79174232,
       "format": "zip",
       "path": "go/bin/go.exe",
       "providers": [
         {
-          "url": "https://go.dev/dl/go1.27.4.windows-amd64.zip"
+          "url": "https://go.dev/dl/go1.27.5.windows-amd64.zip"
         }
       ]
     },
     "windows-arm64": {
       "hash": "blake3",
-      "digest": "ef97d8a91f494f0cbc26582dffdd2b600827d24e961513139290d1fcd78f291d",
-      "size": 75172694,
+      "digest": "d00def6eedaf77a5b4c45f1f766ba7df333974811a99a687045eb05c5495e3e1",
+      "size": 75269911,
       "format": "zip",
       "path": "go/bin/go.exe",
       "providers": [
         {
-          "url": "https://go.dev/dl/go1.27.4.windows-arm64.zip"
+          "url": "https://go.dev/dl/go1.27.5.windows-arm64.zip"
         }
       ]
     }
