@@ -5,6 +5,7 @@ import (
 	"errors"
 	"maps"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strconv"
@@ -593,8 +594,18 @@ func GetCurrentOperation(worktreePath string) (string, error) {
 		return "", seederr.Wrap(err)
 	}
 	gitDir := strings.TrimSpace(string(gitDirOutput))
+	// CHERRY_PICK_HEAD goes first: a cherry-pick may run while a rebase is
+	// stopped, and then it is the operation to continue.
+	if _, err := os.Stat(filepath.Join(gitDir, "CHERRY_PICK_HEAD")); err == nil {
+		return "cherry-pick", nil
+	}
 	if _, err := os.Stat(filepath.Join(gitDir, "rebase-merge")); err == nil {
 		return "rebase", nil
+	}
+	// git am also keeps its state in rebase-apply, and marks it with an
+	// applying file.
+	if _, err := os.Stat(filepath.Join(gitDir, "rebase-apply", "applying")); err == nil {
+		return "am", nil
 	}
 	if _, err := os.Stat(filepath.Join(gitDir, "rebase-apply")); err == nil {
 		return "rebase", nil
@@ -602,8 +613,36 @@ func GetCurrentOperation(worktreePath string) (string, error) {
 	if _, err := os.Stat(filepath.Join(gitDir, "MERGE_HEAD")); err == nil {
 		return "merge", nil
 	}
-	if _, err := os.Stat(filepath.Join(gitDir, "CHERRY_PICK_HEAD")); err == nil {
-		return "cherry-pick", nil
-	}
 	return "", nil
+}
+
+// ContinueCurrentOperation runs `git <operation> --continue` for the
+// in-progress rebase, am, cherry-pick or merge without opening an editor for
+// the commit message. git rebase does not accept --no-edit, so GIT_EDITOR is
+// set to true to keep the original message instead.
+func ContinueCurrentOperation(worktreePath string) error {
+	operation, err := GetCurrentOperation(worktreePath)
+	if err != nil {
+		return seederr.Wrap(err)
+	}
+	switch operation {
+	case "rebase", "am", "cherry-pick", "merge":
+	case "":
+		return seederr.WrapErrorf("no operation in progress to continue")
+	default:
+		return seederr.WrapErrorf("unsupported operation to continue: %v", operation)
+	}
+	gitArgs := []string{}
+	if worktreePath != "" {
+		gitArgs = append(gitArgs, "-C", worktreePath)
+	}
+	err = seedshell.ImpureOptionsRun(
+		[]seedshell.RunOption{func(cmd *exec.Cmd) {
+			cmd.Env = append(os.Environ(), "GIT_EDITOR=true")
+		}},
+		"git", append(gitArgs, operation, "--continue")...)
+	if err != nil {
+		return seederr.WrapErrorf("failed to continue %v: %w", operation, err)
+	}
+	return nil
 }
