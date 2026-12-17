@@ -11,6 +11,33 @@ import (
 
 type NdSyncOptions struct {
 	Fetch string
+
+	Conflict string
+}
+
+func resolveSyncConflicts(scmProvider scm.Provider, rebaseErr error) error {
+	for rebaseErr != nil {
+		conflicts, err := scmProvider.ListConflicts("")
+		if err != nil || len(conflicts) == 0 {
+			return seederr.Wrap(rebaseErr)
+		}
+
+		err = NdMergetool(scmProvider, NdMergetoolOptions{
+			Cont: "never",
+		})
+		if err != nil {
+			return seederr.Wrap(err)
+		}
+
+		conflicts, err = scmProvider.ListConflicts("")
+		if err != nil || len(conflicts) > 0 {
+			return seederr.Wrap(rebaseErr)
+		}
+
+		// All conflicts have been resolved by configured merge drivers.
+		rebaseErr = scmProvider.ContinueWorktreeOperation("")
+	}
+	return nil
 }
 
 func NdSync(scmProvider scm.Provider, options NdSyncOptions) error {
@@ -19,6 +46,8 @@ func NdSync(scmProvider scm.Provider, options NdSyncOptions) error {
 	}
 
 	fetch := options.Fetch == "always"
+	autoMerge := options.Conflict == "auto"
+
 	monorepoHome, err := scm.MonorepoHome()
 	if err != nil {
 		return seederr.Wrap(err)
@@ -102,26 +131,44 @@ func NdSync(scmProvider scm.Provider, options NdSyncOptions) error {
 		return seederr.Wrap(err)
 	}
 	incomingCommits = append(incomingCommits, trackingIncomingCommits...)
+
 	for _, incomingCommitId := range incomingCommits {
 		seedlog.Infof("\x1b[34mRebasing to: %v\x1b[0m", incomingCommitId)
+
 		err := scmProvider.Checkout("", baseBranch)
 		if err != nil {
 			return seederr.Wrap(err)
 		}
-		err = scmProvider.Rebase("", incomingCommitId, "")
-		if err != nil {
-			return seederr.Wrap(err)
+
+		rebaseErr := scmProvider.Rebase("", incomingCommitId, "")
+		if rebaseErr != nil {
+			if !autoMerge {
+				return seederr.Wrap(rebaseErr)
+			}
+			err := resolveSyncConflicts(scmProvider, rebaseErr)
+			if err != nil {
+				return seederr.Wrap(err)
+			}
 		}
+
 		for _, chainBranch := range chain[1:] {
 			err := scmProvider.Checkout("", chainBranch)
 			if err != nil {
 				return seederr.Wrap(err)
 			}
-			err = scmProvider.PullRebase("")
-			if err != nil {
-				return seederr.Wrap(err)
+
+			rebaseErr := scmProvider.PullRebase("")
+			if rebaseErr != nil {
+				if !autoMerge {
+					return seederr.Wrap(rebaseErr)
+				}
+				err := resolveSyncConflicts(scmProvider, rebaseErr)
+				if err != nil {
+					return seederr.Wrap(err)
+				}
 			}
 		}
+
 		seedlog.Infof("\x1b[32mRebased to: %v\x1b[0m", incomingCommitId)
 	}
 	// # Cleanup local change branches
