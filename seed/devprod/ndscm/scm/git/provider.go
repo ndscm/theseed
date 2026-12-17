@@ -326,6 +326,10 @@ func (g *GitProvider) GetWorktreeOperation(worktreePath string) (string, error) 
 	return GetCurrentOperation(worktreePath)
 }
 
+func (g *GitProvider) ContinueWorktreeOperation(worktreePath string) error {
+	return ContinueCurrentOperation(worktreePath)
+}
+
 // # wip
 
 func (g *GitProvider) LoadWipStatus(worktreePath string) (*scm.WipStatus, error) {
