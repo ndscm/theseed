@@ -8,6 +8,7 @@ import (
 )
 
 type NdMergetoolOptions struct {
+	Cont string
 }
 
 // getConflictRepoPath returns the conflicted path of conflict in the worktree.
@@ -36,6 +37,8 @@ func getConflictRepoPath(conflict scm.ConflictStatus) (string, error) {
 // more than one merge driver, or if a merge driver fails or leaves its file
 // conflicted.
 func NdMergetool(scmProvider scm.Provider, options NdMergetoolOptions) error {
+	autoContinue := options.Cont == "auto"
+
 	monorepoHome, err := scm.MonorepoHome()
 	if err != nil {
 		seedlog.Warnf("Current worktree is not connected by ndscm")
@@ -126,6 +129,26 @@ func NdMergetool(scmProvider scm.Provider, options NdMergetoolOptions) error {
 		for _, unresolvedRepoPath := range unresolvedRepoPaths {
 			seedlog.Warnf("  %v", unresolvedRepoPath)
 		}
+		return nil
+	}
+
+	// All conflicts have been resolved by configured merge drivers
+	if !autoContinue {
+		return nil
+	}
+
+	operation, err := scmProvider.GetWorktreeOperation(worktreePath)
+	if err != nil {
+		return seederr.Wrap(err)
+	}
+	if operation == "" {
+		return nil
+	}
+
+	err = scmProvider.ContinueWorktreeOperation(worktreePath)
+	if err != nil {
+		// Raise continue error so that pipeline can handle it appropriately
+		return seederr.Wrap(err)
 	}
 	return nil
 }

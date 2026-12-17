@@ -6,20 +6,26 @@ import (
 	"github.com/ndscm/theseed/seed/infra/flag/go/seedflag"
 )
 
-func parseNdMergetoolFlags(args []string) ([]string, error) {
+type ndMergetoolFlags struct {
+	cont *seedflag.StringFlag
+}
+
+func parseNdMergetoolFlags(args []string) (ndMergetoolFlags, []string, error) {
 	cf := seedflag.NewCommandFlags("nd-mergetool")
+	cmdFlags := ndMergetoolFlags{}
+	cmdFlags.cont = cf.DefineString("continue", "auto", "Whether to continue a stopped operation: auto (run git <operation> --continue once every conflict is resolved), or never")
 	cmdArgs, err := cf.Parse(args, &seedflag.ParseOptions{
 		AnywhereFlag: true,
 	})
 	if err != nil {
-		return nil, seederr.Wrap(err)
+		return cmdFlags, nil, seederr.Wrap(err)
 	}
 	seedflag.Finalize(cmdArgs)
-	return cmdArgs, nil
+	return cmdFlags, cmdArgs, nil
 }
 
 func ndMergetool(args []string) error {
-	cmdArgs, err := parseNdMergetoolFlags(args)
+	cmdFlags, cmdArgs, err := parseNdMergetoolFlags(args)
 	if err != nil {
 		return seederr.Wrap(err)
 	}
@@ -31,7 +37,9 @@ func ndMergetool(args []string) error {
 	if err != nil {
 		return seederr.Wrap(err)
 	}
-	err = cc.NdMergetool(clientcore.NdMergetoolOptions{})
+	err = cc.NdMergetool(clientcore.NdMergetoolOptions{
+		Cont: cmdFlags.cont.Get(),
+	})
 	if err != nil {
 		return seederr.Wrap(err)
 	}
