@@ -283,9 +283,15 @@ type Provider interface {
 	GetWorktreeBranch(worktreePath string) (string, error)
 
 	// GetWorktreeOperation returns the name of any in-progress operation
-	// (e.g. "rebase", "merge", "cherry-pick") in worktreePath, or "" if
-	// idle.
+	// (e.g. "rebase", "am", "merge", "cherry-pick") in worktreePath, or ""
+	// if idle.
 	GetWorktreeOperation(worktreePath string) (string, error)
+
+	// ContinueWorktreeOperation continues the in-progress operation reported
+	// by GetWorktreeOperation in worktreePath after its conflicts are resolved
+	// and staged, reusing the original commit messages without opening an
+	// editor. It fails if no operation is in progress.
+	ContinueWorktreeOperation(worktreePath string) error
 
 	// # wip
 
