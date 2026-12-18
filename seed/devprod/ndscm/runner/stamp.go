@@ -18,6 +18,8 @@ const (
 	stampGroupWatch  = "w"
 )
 
+var missingChecksums = []byte("missing\n")
+
 func checkExist(path string) (bool, os.FileInfo, error) {
 	stat, err := os.Stat(path)
 	if err != nil {
@@ -136,8 +138,9 @@ type WatcherStamper struct {
 // checkStamp checks whether the target file has changed since it was last
 // stamped.
 //
-// It is not pure: if the target file no longer exists, the stored stamp
-// (checksum file) is removed.
+// A missing file is treated as content of its own: it is changed unless the
+// last stamp also recorded it as missing, so a deletion triggers the watcher
+// once and then settles.
 //
 // It returns stamped and changed. changed reports that the file content and
 // the last stamped checksum mismatch, which includes the case where no stamp
@@ -153,22 +156,6 @@ func (ws *WatcherStamper) checkStamp(
 	targetExist, targetStat, err := checkExist(targetPath)
 	if err != nil {
 		return false, false, seederr.Wrap(err)
-	}
-
-	if !targetExist {
-		checksumsExist, _, err := checkExist(checksumsPath)
-		if err != nil {
-			return false, false, seederr.Wrap(err)
-		}
-		if checksumsExist {
-			err := os.Remove(checksumsPath)
-			if err != nil {
-				return false, false, seederr.Wrap(err)
-			}
-		}
-		cacheKey := stampGroup + "/" + repoPath
-		delete(ws.checksums, cacheKey)
-		return false, true, nil
 	}
 
 	cacheKey := stampGroup + "/" + repoPath
@@ -197,18 +184,24 @@ func (ws *WatcherStamper) checkStamp(
 		}
 	}
 
-	if pathChecksums.HasOriginal && pathChecksums.OriginalTime.After(targetStat.ModTime()) {
-		return true, false, nil
-	}
-
-	if pathChecksums.NewTime.IsZero() || pathChecksums.NewTime.Before(targetStat.ModTime()) {
-		newChecksums, err := Crc32c(ws.worktreePath, repoPath)
-		if err != nil {
-			return false, false, seederr.Wrap(err)
+	if !targetExist {
+		pathChecksums.NewTime = time.Time{}
+		pathChecksums.NewChecksums = missingChecksums
+	} else {
+		if pathChecksums.HasOriginal &&
+			!bytes.Equal(pathChecksums.OriginalChecksums, missingChecksums) &&
+			pathChecksums.OriginalTime.After(targetStat.ModTime()) {
+			return true, false, nil
 		}
-		pathChecksums.NewTime = time.Now()
-		pathChecksums.NewChecksums = newChecksums
-		ws.checksums[cacheKey] = pathChecksums
+		if pathChecksums.NewTime.IsZero() || pathChecksums.NewTime.Before(targetStat.ModTime()) {
+			newChecksums, err := Crc32c(ws.worktreePath, repoPath)
+			if err != nil {
+				return false, false, seederr.Wrap(err)
+			}
+			pathChecksums.NewTime = time.Now()
+			pathChecksums.NewChecksums = newChecksums
+			ws.checksums[cacheKey] = pathChecksums
+		}
 	}
 
 	if pathChecksums.HasOriginal && bytes.Equal(pathChecksums.OriginalChecksums, pathChecksums.NewChecksums) {
@@ -233,9 +226,6 @@ func (ws *WatcherStamper) stamp(stampGroup string, repoPath string) (bool, error
 	if changed {
 		cacheKey := stampGroup + "/" + repoPath
 		pathChecksums := ws.checksums[cacheKey]
-		if pathChecksums == nil {
-			return true, nil
-		}
 		watcherStampHome := filepath.Join(ws.worktreePath, ".cache", "ndscm", "stamp", ws.watcherDigest)
 		checksumsPath := filepath.Join(watcherStampHome, repoPath, stampGroup, "checksums.crc32c")
 		err = os.MkdirAll(filepath.Dir(checksumsPath), 0755)
