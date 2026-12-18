@@ -14,6 +14,7 @@ go_binary(
 go_library(
     name = "cli_lib",
     srcs = [
+        "collaboration_ticket.go",
         "mergetool_commands.go",
         "nd_amend.go",
         "nd_apply.go",
@@ -33,7 +34,6 @@ go_library(
         "nd_split.go",
         "nd_submit.go",
         "nd_sync.go",
-        "nd_ticket.go",
         "nd_uncut.go",
         "ndscm.go",
         "runner_commands.go",
