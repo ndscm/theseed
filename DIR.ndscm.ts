@@ -117,7 +117,11 @@ export default {
     },
     gazelle_build: {
       target: "BUILD.bazel",
-      watch: "(^|/)BUILD.bazel$",
+      watch: [
+        // sort
+        "(^|/)BUILD.bazel$",
+        "\\.go$",
+      ],
       run: "seed/prebuilt/bazel/bin/bazel run //:gazelle",
       bazel: {
         disableGround: true,
