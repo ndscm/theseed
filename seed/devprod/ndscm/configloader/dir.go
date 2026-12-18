@@ -18,6 +18,8 @@ type WatchGenerateRule struct {
 
 	Watch StringOrStrings `json:"watch"`
 
+	WatchGenerated StringOrStrings `json:"watchGenerated,omitempty"`
+
 	Run StringOrStrings `json:"run,omitempty"`
 
 	Bazel *BazelWatcherRule `json:"bazel,omitempty"`
