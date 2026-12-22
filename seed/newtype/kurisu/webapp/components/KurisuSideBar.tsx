@@ -18,6 +18,7 @@ import { type LoginStatus } from "../../../../cloud/login/proto/login_pb.js"
 import tw from "../../../../devprod/ts/grouping-tailwind/index.js"
 import { useHooinRosterService } from "../../../hooin/roster/client/tsx/HooinRosterServiceContext.js"
 import { type TeamMember } from "../../../hooin/roster/proto/roster_pb.js"
+import KurisuLogoIcon from "../icons/KurisuLogoIcon.js"
 import OrganicUtils from "../utils/OrganicUtils"
 import KurisuAvatar from "./KurisuAvatar"
 
@@ -84,9 +85,12 @@ const SideAppRow: React.FC<{}> = ({}) => {
             state: "is-drawer-close:hidden",
           })}
         >
-          <KurisuAvatar size="small">
-            <span className={tw({ appearance: "text-base font-bold" })}>K</span>
-          </KurisuAvatar>
+          <KurisuLogoIcon
+            className={tw({
+              layout: "h-9 w-9 shrink-0",
+              appearance: "text-primary",
+            })}
+          />
           <span
             className={tw({
               appearance: "text-base-content text-lg font-bold tracking-tight",
