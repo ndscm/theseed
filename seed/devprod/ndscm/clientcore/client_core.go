@@ -30,6 +30,10 @@ func (cc *ClientCore) NdApply(options NdApplyOptions) error {
 	return NdApply(cc.scmProvider, options)
 }
 
+func (cc *ClientCore) NdBase(options NdBaseOptions) error {
+	return NdBase(cc.scmProvider, options)
+}
+
 func (cc *ClientCore) NdChange(options NdChangeOptions) error {
 	return NdChange(cc.scmProvider, options)
 }

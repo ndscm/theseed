@@ -12,6 +12,7 @@ import (
 // completions. It is intentionally narrower than the full set the CLI dispatches.
 var ndCompleteCommands = []string{
 	"apply",
+	"base",
 	"bootstrap",
 	"build",
 	"change",

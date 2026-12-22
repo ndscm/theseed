@@ -7,6 +7,7 @@ go_library(
         "client_core.go",
         "nd_amend.go",
         "nd_apply.go",
+        "nd_base.go",
         "nd_change.go",
         "nd_commit.go",
         "nd_complete.go",
