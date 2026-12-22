@@ -42,6 +42,11 @@ func run() error {
 		if err != nil {
 			return seederr.Wrap(err)
 		}
+	case "base":
+		err := ndBase(args[1:])
+		if err != nil {
+			return seederr.Wrap(err)
+		}
 	case "bootstrap":
 		err := ndBootstrap(args[1:])
 		if err != nil {

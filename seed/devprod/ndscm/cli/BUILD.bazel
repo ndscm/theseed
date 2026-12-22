@@ -18,6 +18,7 @@ go_library(
         "dev.go",
         "dev_amend.go",
         "dev_apply.go",
+        "dev_base.go",
         "dev_change.go",
         "dev_commit.go",
         "dev_connect.go",
